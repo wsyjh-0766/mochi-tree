@@ -5312,5 +5312,18 @@
       setTimeout(pulseAura, 350);
     })();
   </script>
+
+<script id="bgmAudio">
+(function(){
+  var a = new Audio('bgm.mp3');
+  a.loop = true; a.preload = 'auto'; a.volume = 0.5;
+  var b = document.getElementById('soundToggle');
+  if (!b) return;
+  b.addEventListener('click', function(){
+    if (b.classList.contains('muted')) { try { a.pause(); } catch(e){} }
+    else { var pr = a.play(); if (pr && pr.catch) pr.catch(function(){}); }
+  });
+})();
+</script>
 </body>
 </html>
