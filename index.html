@@ -1855,10 +1855,6 @@
 
         function unlockAndEnable() {
           ensureCtx();
-          if (!enabled) {
-            enabled = true;
-            syncIcon();
-          }
         }
 
         function toggle() {
@@ -4309,7 +4305,7 @@
       document.getElementById('soundToggle').addEventListener('click', (e) => {
         e.stopPropagation();
         wakeUI();
-        SoundEngine.toggle();
+        if (window.__toggleBgm) window.__toggleBgm();
         pulseAura();
       });
 
@@ -5318,12 +5314,17 @@
   var a = new Audio('bgm.mp3');
   a.loop = true; a.preload = 'auto'; a.volume = 0.5;
   window.__bgm = a;
-  var b = document.getElementById('soundToggle');
-  if (!b) return;
-  b.addEventListener('click', function(){
-    if (b.classList.contains('muted')) { try { a.pause(); } catch(e){} }
-    else { var p = a.play(); if (p && p.catch) p.catch(function(){}); }
-  });
+  var btn = document.getElementById('soundToggle');
+  function on(){ if (btn) btn.classList.remove('muted'); }
+  function off(){ if (btn) btn.classList.add('muted'); }
+  off();
+  window.__toggleBgm = function(){
+    if (a.paused) {
+      var p = a.play();
+      if (p && p.then) p.then(on).catch(off);
+      else on();
+    } else { a.pause(); off(); }
+  };
 })();
 </script>
 </body>
