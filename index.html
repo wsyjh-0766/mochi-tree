@@ -5318,16 +5318,22 @@
   var a = new Audio('bgm.mp3');
   a.loop = true; a.preload = 'auto'; a.volume = 0.5;
   var b = document.getElementById('soundToggle');
+  var booted = false;
   function on(){ if (b) b.classList.remove('muted'); }
   function off(){ if (b) b.classList.add('muted'); }
-  function play(){ var p = a.play(); if (p && p.catch) p.catch(function(){}); }
+  function play(){
+    var p = a.play();
+    if (p && p.then) p.then(function(){ booted = true; on(); }).catch(function(){});
+    else { booted = true; on(); }
+  }
   on(); play();
   ['pointerdown','touchstart','click','keydown'].forEach(function(ev){
-    document.addEventListener(ev, function(){ if (a.paused) { play(); on(); } }, true);
+    document.addEventListener(ev, function(){ if (!booted) { booted = true; play(); } }, true);
   });
   if (b) {
     b.addEventListener('click', function(ev){
       ev.stopImmediatePropagation(); ev.preventDefault();
+      booted = true;
       if (a.paused) { play(); on(); } else { a.pause(); off(); }
     }, true);
   }
