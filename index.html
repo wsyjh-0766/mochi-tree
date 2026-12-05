@@ -5320,22 +5320,23 @@
   window.__bgm = a;
   var btn = document.getElementById('soundToggle');
   if (btn && btn.parentNode) { var c = btn.cloneNode(true); btn.parentNode.replaceChild(c, btn); btn = c; }
-  var booted = false;
+  var userPaused = false;
   function on(){ if (btn) btn.classList.remove('muted'); }
   function off(){ if (btn) btn.classList.add('muted'); }
   function play(){
     var p = a.play();
-    if (p && p.then) p.then(function(){ booted = true; on(); }).catch(function(){});
-    else { booted = true; on(); }
+    if (p && p.then) p.then(function(){ on(); }).catch(function(){});
+    else on();
   }
-  on(); play();
-  ['pointerdown','touchstart','click','keydown'].forEach(function(ev){
-    document.addEventListener(ev, function(){ if (!booted) { booted = true; play(); } }, true);
+  on();
+  if (!userPaused) play();
+  ['pointerdown','touchstart','touchend','click','keydown'].forEach(function(ev){
+    document.addEventListener(ev, function(){ if (!userPaused && a.paused) play(); }, true);
   });
   if (btn) btn.addEventListener('click', function(ev){
     ev.preventDefault();
-    booted = true;
-    if (a.paused) { play(); on(); } else { a.pause(); off(); }
+    if (a.paused) { userPaused = false; play(); on(); }
+    else { userPaused = true; a.pause(); off(); }
   });
 })();
 </script>
